@@ -109,6 +109,24 @@ def process_message(peer_id, user_id, text, payload=None):
     payload_data = parse_payload(payload)
     action_code = payload_data.get("action") if payload_data else None
 
+    if clean == "сброс":
+        responses = game.handle_input(user_id, text, action_code=action_code)
+        kb = VkKeyboard(inline=True)
+        kb.add_button(
+            "Да, сбросить",
+            color=VkKeyboardColor.NEGATIVE,
+            payload={"action": "confirm_reset"},
+        )
+        kb.add_button(
+            "Отмена",
+            color=VkKeyboardColor.SECONDARY,
+            payload={"action": "cancel_reset"},
+        )
+        for i, part in enumerate(responses):
+            is_last = i == len(responses) - 1
+            send_message(peer_id, part, keyboard=kb if is_last else None)
+        return
+
     if clean == "меню":
         send_message(peer_id, "Главное меню:", keyboard=get_main_menu_keyboard())
         return
